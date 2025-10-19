@@ -1,9 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './App.css';
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const [appUrl, setAppUrl] = useState('');
+
+  useEffect(() => {
+    // Check if we're on localhost or production
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname.includes('192.168');
+    if (isLocal) {
+      setAppUrl('http://192.168.0.108:3001');
+    } else {
+      // For production, we need to deploy the Next.js app separately
+      setAppUrl('https://your-nextjs-app.vercel.app');
+    }
+  }, []);
 
   const handleLoad = () => {
     setIsLoading(false);
@@ -43,14 +55,16 @@ function App() {
           </div>
         )}
         
-        <iframe
-          id="appFrame"
-          src="http://192.168.0.108:3001"
-          onLoad={handleLoad}
-          onError={handleError}
-          style={{ display: isLoading || hasError ? 'none' : 'block' }}
-          title="Transplant Organiser App"
-        />
+        {appUrl && (
+          <iframe
+            id="appFrame"
+            src={appUrl}
+            onLoad={handleLoad}
+            onError={handleError}
+            style={{ display: isLoading || hasError ? 'none' : 'block' }}
+            title="Transplant Organiser App"
+          />
+        )}
       </div>
     </div>
   );
